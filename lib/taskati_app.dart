@@ -17,33 +17,41 @@ class _TaskatiAppState extends State<HomePage> {
   final Box taskBox = Hive.box('taskBox');
   final Box doneBox = Hive.box('doneBox');
   final Box userBox = Hive.box('userBox');
+
   final TextEditingController _taskController = TextEditingController();
   final ImagePicker _picker = ImagePicker();
+
   Future<void> _pickProfileImage() async {
-    var pickedFile = await _picker.pickImage(source: ImageSource.camera);
+    var pickedFile = await _picker.pickImage(source: ImageSource.gallery);
     if (pickedFile != null) {
       setState(() {
         userBox.put('profilePath', pickedFile.path);
+        userBox.put('profiledata', DateTime.now());
       });
     }
   }
 
   void _addNewTask() {
     if (_taskController.text.isNotEmpty) {
-      taskBox.add(_taskController.text);
+      taskBox.add({
+        'title': _taskController.text,
+        'date': DateTime.now().toString(),
+      });
+
       _taskController.clear();
       Navigator.pop(context);
     }
   }
 
-  void _markAsDone(int index, String taskTitle) {
-    doneBox.add(taskTitle);
+  void _markAsDone(int index, Map task) {
+    doneBox.add(task);
     taskBox.deleteAt(index);
   }
 
   @override
   Widget build(BuildContext context) {
-    String? imagePath = userBox.get('profilePath'); // قراءة مسار الصورة
+    String? imagePath = userBox.get('profilePath');
+    DateTime? profileDate = userBox.get('profileDate');
 
     return Scaffold(
       backgroundColor: const Color(0xFF121212),
@@ -55,7 +63,6 @@ class _TaskatiAppState extends State<HomePage> {
           style: TextStyle(fontWeight: FontWeight.bold, color: Colors.white),
         ),
         actions: [
-          // ويدجت عرض صورة البروفايل التفاعلية
           GestureDetector(
             onTap: _pickProfileImage,
             child: Padding(
@@ -79,7 +86,6 @@ class _TaskatiAppState extends State<HomePage> {
         ],
       ),
       body: ValueListenableBuilder(
-        // نستمع لـ "درج المهام" و "درج المخلصين" معاً عند حدوث أي تعديل
         valueListenable: taskBox.listenable(),
         builder: (context, Box box, child) {
           if (box.isEmpty && doneBox.isEmpty) {
@@ -107,25 +113,29 @@ class _TaskatiAppState extends State<HomePage> {
           }
 
           return ListView(
-            padding: EdgeInsets.all(15),
+            padding: const EdgeInsets.all(15),
             children: [
-              // ================= قسم المهام النشطة =================
               if (box.isNotEmpty) ...[
-                Text(
-                  "Active Tasks 📝",
+                const Text(
+                  " Tasks 📝",
                   style: TextStyle(
                     fontSize: 18,
                     fontWeight: FontWeight.bold,
                     color: Colors.purpleAccent,
                   ),
                 ),
-                SizedBox(height: 10),
+                const SizedBox(height: 10),
+
                 ListView.builder(
                   shrinkWrap: true,
-                  physics: NeverScrollableScrollPhysics(),
+                  physics: const NeverScrollableScrollPhysics(),
                   itemCount: box.length,
                   itemBuilder: (context, index) {
-                    final taskTitle = box.getAt(index).toString();
+                    final task = box.getAt(index);
+
+                    final String taskTitle = task['title'];
+                    final DateTime taskDate = DateTime.parse(task['date']);
+
                     return Card(
                       color: const Color(0xFF1D1D1D),
                       margin: const EdgeInsets.symmetric(vertical: 6),
@@ -133,18 +143,23 @@ class _TaskatiAppState extends State<HomePage> {
                         leading: IconButton(
                           icon: const Icon(
                             Icons.circle_outlined,
-                            color: Colors.purpleAccent,
+                            color: Color.fromARGB(255, 202, 197, 202),
                           ),
-                          onPressed: () => _markAsDone(
-                            index,
-                            taskTitle,
-                          ), // نقل للمخلصين عند الضغط
+                          onPressed: () => _markAsDone(index, task),
                         ),
                         title: Text(
                           taskTitle,
                           style: const TextStyle(
                             fontSize: 18,
                             color: Colors.white,
+                          ),
+                        ),
+                        subtitle: Text(
+                          "${taskDate.day}/${taskDate.month}/${taskDate.year} • "
+                          "${taskDate.hour}:${taskDate.minute.toString().padLeft(2, '0')}",
+                          style: const TextStyle(
+                            color: Colors.grey,
+                            fontSize: 12,
                           ),
                         ),
                         trailing: IconButton(
@@ -158,10 +173,10 @@ class _TaskatiAppState extends State<HomePage> {
                     );
                   },
                 ),
-                SizedBox(height: 25),
+
+                const SizedBox(height: 25),
               ],
 
-              // ================= قسم المهام المنتهية =================
               ValueListenableBuilder(
                 valueListenable: doneBox.listenable(),
                 builder: (context, Box dBox, child) {
@@ -181,7 +196,6 @@ class _TaskatiAppState extends State<HomePage> {
     );
   }
 
-  // كود تصميم قسم المهام المنتهية (Done Tasks UI)
   Widget kDoneSection(Box dBox) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
@@ -195,12 +209,17 @@ class _TaskatiAppState extends State<HomePage> {
           ),
         ),
         const SizedBox(height: 10),
+
         ListView.builder(
           shrinkWrap: true,
           physics: const NeverScrollableScrollPhysics(),
           itemCount: dBox.length,
           itemBuilder: (context, index) {
-            final taskTitle = dBox.getAt(index).toString();
+            final task = dBox.getAt(index);
+
+            final String taskTitle = task['title'];
+            final DateTime taskDate = DateTime.parse(task['date']);
+
             return Card(
               color: const Color(0xFF1A1A1A),
               margin: const EdgeInsets.symmetric(vertical: 6),
@@ -212,7 +231,11 @@ class _TaskatiAppState extends State<HomePage> {
                     fontSize: 18,
                     color: Colors.grey,
                     decoration: TextDecoration.lineThrough,
-                  ), // خط في منتصف الكلام للاحترافية
+                  ),
+                ),
+                subtitle: Text(
+                  "${taskDate.day}/${taskDate.month}/${taskDate.year} • ${taskDate.hour}:${taskDate.minute.toString().padLeft(2, '0')}",
+                  style: const TextStyle(color: Colors.grey, fontSize: 12),
                 ),
                 trailing: IconButton(
                   icon: const Icon(
@@ -229,7 +252,6 @@ class _TaskatiAppState extends State<HomePage> {
     );
   }
 
-  // الـ Bottom Sheet لإضافة مهمة جديدة
   void _showAddTaskSheet() {
     showModalBottomSheet(
       context: context,

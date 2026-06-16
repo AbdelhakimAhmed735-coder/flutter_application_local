@@ -27,7 +27,7 @@ class TaskatiApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return const MaterialApp(
       debugShowCheckedModeBanner: false,
-      home: HomePage(), // ✅ الصفحة الحقيقية
+      home: HomePage(),
     );
   }
 }
