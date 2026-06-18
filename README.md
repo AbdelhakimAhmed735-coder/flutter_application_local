@@ -3,14 +3,6 @@
 A new Flutter project.
 
 ## Getting Started
-
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Lab: Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Cookbook: Useful Flutter samples](https://docs.flutter.dev/cookbook)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+<img width="490" height="873" alt="Screenshot 2026-06-18 115210" src="https://github.com/user-attachments/assets/9de4a5c1-7c94-4640-8b59-301240cc7cfc" />
+<img width="496" height="902" alt="Screenshot 2026-06-18 115159" src="https://github.com/user-attachments/assets/2d6ec613-58d4-4bf6-a5a6-a8a523137bd7" />
+<img width="496" height="893" alt="Screenshot 2026-06-18 115325" src="https://github.com/user-attachments/assets/d7267334-abfb-49e8-8ef1-e9b0b3739d23" />
